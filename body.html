@@ -1,0 +1,17 @@
+<header class="appbar" role="banner">
+  <button class="icon-btn" id="mb" aria-label="Abrir menú"><span class="material-symbols-outlined">menu</span></button>
+  <a class="brand" href="#inicio" aria-label="Tsuki no Tensha · Inicio"><span class="brand-mark material-symbols-outlined">nightlight</span><span class="brand-title">Tsuki no Tensha</span></a>
+  <div class="search" role="search">
+    <span class="material-symbols-outlined search-icon">search</span>
+    <input id="search" type="search" placeholder="Buscar función…" aria-label="Buscar función" autocomplete="off">
+    <div class="search-results" id="search-results" hidden></div>
+  </div>
+  <button class="icon-btn" id="th" aria-label="Cambiar tema"><span class="material-symbols-outlined" id="th-icon">dark_mode</span></button>
+</header>
+<div class="layout">
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="sidebar" id="sb" role="navigation" aria-label="Navegación principal"><nav id="nav"></nav></aside>
+  <main class="main" id="main" role="main"></main>
+</div>
+<button class="fab" id="fab" aria-label="Sorpréndeme" title="Sorpréndeme con algo"><span class="material-symbols-outlined">shuffle</span></button>
+<div id="toast" role="status" aria-live="polite"></div>

@@ -1,0 +1,41 @@
+/* Más Google: paleta Material de Google + componentes de las funciones */
+:root{--primary:#0b57d0;--primary-container:#d3e3fd;--on-primary-container:#041e49;--secondary:#0b57d0;--surface:#fff;--surface-1:#f0f4f9;--surface-2:#e9eef6;--surface-3:#dde3ea;--on-surface:#1f1f1f;--on-surface-variant:#444746;--outline:#747775;--outline-variant:#c4c7c5;--g-blue:#1a73e8;--g-red:#d93025;--g-yellow:#e37400;--g-green:#188038;--ok:#188038;--warn:#fbbc04}
+:root[data-theme="dark"]{--primary:#a8c7fa;--on-primary:#062e6f;--primary-container:#004a77;--on-primary-container:#c2e7ff;--secondary:#a8c7fa;--surface:#131314;--surface-1:#1e1f20;--surface-2:#282a2c;--surface-3:#333537;--on-surface:#e3e3e3;--on-surface-variant:#c4c7c5;--outline:#8e918f;--outline-variant:#444746;--g-blue:#8ab4f8;--g-red:#f28b82;--g-yellow:#fdd663;--g-green:#81c995;--ok:#81c995;--warn:#fdd663}
+body{padding:0;font-family:"Google Sans","Poppins",system-ui,sans-serif}
+.appbar{top:env(safe-area-inset-top,0px)}
+.sidebar{top:var(--appbar-h)}
+.brand-mark{color:var(--g-blue)}
+.search{height:48px;background:var(--surface-2)}
+.card,.tool-card,.stat-card{border-radius:24px}
+.tool-card{text-decoration:none;background:var(--surface);border:1px solid var(--outline-variant);min-width:0}
+.tool-card:hover{background:var(--surface-1)}
+.c-frases{color:var(--g-blue)!important}.c-memes{color:var(--g-red)!important}.c-juegos{color:var(--g-green)!important}.c-azar{color:var(--g-yellow)!important}.c-dia{color:var(--g-blue)!important}.c-plata{color:var(--g-green)!important}.c-conv{color:var(--g-red)!important}
+.sidebar nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border-radius:999px;color:var(--on-surface);text-decoration:none;font-weight:500}
+.sidebar nav a:hover{background:var(--surface-2)}
+.sidebar nav a.on{background:var(--primary-container);color:var(--on-primary-container)}
+.sidebar nav a.sub{min-height:36px;padding-left:28px;font-weight:400;font-size:13px}
+.search-item{text-decoration:none}
+a.btn{text-decoration:none}
+.btn{white-space:normal;min-height:40px;height:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+label{font-size:12px;font-weight:500;color:var(--on-surface-variant);display:block;min-width:0}
+input,select,textarea{display:block;font:inherit;font-size:14px;color:var(--on-surface);background:var(--surface);border:1px solid var(--outline);border-radius:8px;padding:11px 14px;width:100%;min-width:0;margin-top:4px}
+textarea{min-height:100px}
+.search input{border:0;background:transparent;margin:0;padding:0}
+.out{text-align:center;font-size:18px}
+.mu{color:var(--on-surface-variant)}
+.center{text-align:center}
+.big{font-size:clamp(34px,11vw,64px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere;margin:12px 0}
+.big .material-symbols-outlined{font-size:96px;color:var(--primary)}
+.board{display:grid;gap:4px;margin:12px auto;max-width:420px}
+.cell{aspect-ratio:1;border:0;border-radius:12px;background:var(--surface-3);color:var(--on-surface);font:700 clamp(12px,4.5vw,26px) "Google Sans",system-ui;cursor:pointer;padding:0;display:grid;place-items:center;min-width:0;overflow:hidden}
+.cell .material-symbols-outlined{font-size:clamp(20px,7vw,36px);font-variation-settings:'FILL' 1}
+.cell.on{background:var(--primary);color:var(--on-primary)}
+.cell.ok{background:var(--ok);color:var(--surface)}
+.cell.mid{background:var(--warn);color:#1f1f1f}
+.cell.off{opacity:.45}
+canvas{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:16px}
+[hidden]{display:none!important}
+.out .material-symbols-outlined{font-size:56px;margin:0 8px}
+@media(min-width:961px){#mb{display:none}}

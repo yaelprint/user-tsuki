@@ -1,0 +1,5 @@
+js=''.join(f'<script>\n{open(f).read()}\n</script>\n' for f in ['app.js','frases.js','memes.js','juegos.js','dia.js','main.js'])
+head='<title>Tsuki Diario</title>\n<meta name="claude:search" content="Web en español con 200 funciones para el día a día: frases al azar, creador de memes, juegos como gato, sudoku y 2048, calculadoras, conversores y sorteos. Se busca por nombre y se guardan favoritos.">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">\n<style>\n'+open('styles.css').read()+'</style>\n'
+page=head+open('body.html').read()+js
+open('artifact.html','w').write(page)
+open('index.html','w').write('<!doctype html>\n<html lang="es">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+page+'</html>\n')
