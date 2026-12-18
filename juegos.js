@@ -20,7 +20,7 @@ G('gomoku','grid_on','Cinco en línea','Tablero de 9×9, para dos.',lineGame(9,9
 /* Memorama */
 function memo(cols,pairs,set){return (el,ctx)=>{const u=shell(el);const start=()=>{ctx.clear();const d=shuffle([...set].slice(0,pairs).flatMap(x=>[x,x]));let open=[],found=0,tries=0;
  const cells=grid(u.b,cols,pairs*2,i=>{if(open.length>1||open.includes(i)||cells[i].classList.contains('ok'))return;cells[i].innerHTML=ic(d[i]);open.push(i);if(open.length<2)return;tries++;const[a,b]=open;
-  if(d[a]===d[b]){cells[a].classList.add('ok');cells[b].classList.add('ok');open=[];if(++found===pairs)u.msg(`¡Completo en ${tries} intentos! Récord: ${best('memo'+pairs,tries,true)}`);else u.msg('Intentos: '+tries)}
+  if(d[a]===d[b]){cells[a].classList.add('ok');cells[b].classList.add('ok');open=[];if(++found===pairs)u.msg(`¡Completo en ${tries} intentos! Récord: ${best('memo'+pairs+[...set][0],tries,true)}`);else u.msg('Intentos: '+tries)}
   else ctx.after(700,()=>{cells[a].textContent=cells[b].textContent='';open=[];u.msg('Intentos: '+tries)})});u.msg('Encuentra las parejas')};u.again.onclick=start;start()}}
 const EM=['pets','cruelty_free','raven','flutter_dash','bug_report','phishing','emoji_nature','forest','star','favorite','bolt','anchor','rocket_launch','music_note','sunny','dark_mode','eco','diamond'];
 G('memorama','extension','Memorama de animales','8 parejas.',memo(4,8,EM));

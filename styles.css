@@ -587,3 +587,20 @@ canvas{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:1
 [hidden]{display:none!important}
 .out .material-symbols-outlined{font-size:56px;margin:0 8px}
 @media(min-width:961px){#mb{display:none}}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary span:nth-child(2){flex:1;min-width:0}
+details>summary>span:last-child{transition:transform .2s}
+details[open]>summary>span:last-child{transform:rotate(180deg)}
+.sidebar summary{min-height:44px;padding:0 16px;border-radius:999px;font-weight:500}
+.sidebar summary:hover{background:var(--surface-2)}
+.sidebar summary.on{background:var(--primary-container);color:var(--on-primary-container)}
+details.cat{border:1px solid var(--outline-variant);border-radius:24px;margin-bottom:12px}
+details.cat>summary{padding:16px 20px;font-size:18px;font-weight:500}
+details.cat>summary small{color:var(--on-surface-variant);font-size:14px;font-weight:400}
+details.cat>.tools-grid{padding:0 12px 12px}
+details.cat[data-k="frases"]>summary>span:first-child,details.cat[data-k="dia"]>summary>span:first-child{color:var(--g-blue)}
+details.cat[data-k="memes"]>summary>span:first-child,details.cat[data-k="conv"]>summary>span:first-child{color:var(--g-red)}
+details.cat[data-k="juegos"]>summary>span:first-child,details.cat[data-k="plata"]>summary>span:first-child{color:var(--g-green)}
+details.cat[data-k="azar"]>summary>span:first-child,details.cat[data-k="favoritos"]>summary>span:first-child,details.cat[data-k="escuela"]>summary>span:first-child{color:var(--g-yellow)}
+.c-escuela{color:var(--g-yellow)!important}

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tsuki Diario</title>
-<meta name="claude:search" content="Web en español con 200 funciones para el día a día: frases al azar, creador de memes, juegos como gato, sudoku y 2048, calculadoras, conversores y sorteos. Se busca por nombre y se guardan favoritos.">
+<meta name="claude:search" content="Web en español con 500 funciones para el día a día: frases al azar, creador de memes, juegos como gato, sudoku y 2048, calculadoras, conversores y sorteos. Se busca por nombre y se guardan favoritos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
 <style>
@@ -596,6 +596,23 @@ canvas{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:1
 [hidden]{display:none!important}
 .out .material-symbols-outlined{font-size:56px;margin:0 8px}
 @media(min-width:961px){#mb{display:none}}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary span:nth-child(2){flex:1;min-width:0}
+details>summary>span:last-child{transition:transform .2s}
+details[open]>summary>span:last-child{transform:rotate(180deg)}
+.sidebar summary{min-height:44px;padding:0 16px;border-radius:999px;font-weight:500}
+.sidebar summary:hover{background:var(--surface-2)}
+.sidebar summary.on{background:var(--primary-container);color:var(--on-primary-container)}
+details.cat{border:1px solid var(--outline-variant);border-radius:24px;margin-bottom:12px}
+details.cat>summary{padding:16px 20px;font-size:18px;font-weight:500}
+details.cat>summary small{color:var(--on-surface-variant);font-size:14px;font-weight:400}
+details.cat>.tools-grid{padding:0 12px 12px}
+details.cat[data-k="frases"]>summary>span:first-child,details.cat[data-k="dia"]>summary>span:first-child{color:var(--g-blue)}
+details.cat[data-k="memes"]>summary>span:first-child,details.cat[data-k="conv"]>summary>span:first-child{color:var(--g-red)}
+details.cat[data-k="juegos"]>summary>span:first-child,details.cat[data-k="plata"]>summary>span:first-child{color:var(--g-green)}
+details.cat[data-k="azar"]>summary>span:first-child,details.cat[data-k="favoritos"]>summary>span:first-child,details.cat[data-k="escuela"]>summary>span:first-child{color:var(--g-yellow)}
+.c-escuela{color:var(--g-yellow)!important}
 </style>
 <header class="appbar" role="banner">
   <button class="icon-btn" id="mb" aria-label="Abrir menú"><span class="material-symbols-outlined">menu</span></button>
@@ -616,7 +633,7 @@ canvas{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:1
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
-const T=[],CATS={frases:['format_quote','Frases'],memes:['mood','Memes'],juegos:['sports_esports','Juegos'],azar:['casino','Azar y grupo'],dia:['home','Día a día'],plata:['payments','Dinero y tiempo'],conv:['swap_horiz','Conversores']};
+const T=[],CATS={frases:['format_quote','Frases'],memes:['mood','Memes'],juegos:['sports_esports','Juegos'],azar:['casino','Azar y grupo'],dia:['home','Día a día'],plata:['payments','Dinero y tiempo'],conv:['swap_horiz','Conversores'],escuela:['school','Escuela']};
 const ic=n=>`<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -787,7 +804,7 @@ G('gomoku','grid_on','Cinco en línea','Tablero de 9×9, para dos.',lineGame(9,9
 /* Memorama */
 function memo(cols,pairs,set){return (el,ctx)=>{const u=shell(el);const start=()=>{ctx.clear();const d=shuffle([...set].slice(0,pairs).flatMap(x=>[x,x]));let open=[],found=0,tries=0;
  const cells=grid(u.b,cols,pairs*2,i=>{if(open.length>1||open.includes(i)||cells[i].classList.contains('ok'))return;cells[i].innerHTML=ic(d[i]);open.push(i);if(open.length<2)return;tries++;const[a,b]=open;
-  if(d[a]===d[b]){cells[a].classList.add('ok');cells[b].classList.add('ok');open=[];if(++found===pairs)u.msg(`¡Completo en ${tries} intentos! Récord: ${best('memo'+pairs,tries,true)}`);else u.msg('Intentos: '+tries)}
+  if(d[a]===d[b]){cells[a].classList.add('ok');cells[b].classList.add('ok');open=[];if(++found===pairs)u.msg(`¡Completo en ${tries} intentos! Récord: ${best('memo'+pairs+[...set][0],tries,true)}`);else u.msg('Intentos: '+tries)}
   else ctx.after(700,()=>{cells[a].textContent=cells[b].textContent='';open=[];u.msg('Intentos: '+tries)})});u.msg('Encuentra las parejas')};u.again.onclick=start;start()}}
 const EM=['pets','cruelty_free','raven','flutter_dash','bug_report','phishing','emoji_nature','forest','star','favorite','bolt','anchor','rocket_launch','music_note','sunny','dark_mode','eco','diamond'];
 G('memorama','extension','Memorama de animales','8 parejas.',memo(4,8,EM));
@@ -1032,25 +1049,370 @@ calc('conv','contrasena','password','Contraseña segura','Se genera en tu dispos
 </script>
 <script>
 (()=>{
+/* 50 frases */
+`lunes event Lunes|Lunes, seamos civilizados.|El café hoy trabaja horas extra.|Arrancar también cuenta.|Semana nueva, cuaderno limpio.|Que las juntas sean cortas.|Hoy sobrevivir ya es ganar.
+viernes celebration Viernes|Por fin viernes, respira.|Modo fin de semana cargando.|Cierra pendientes y abre la botana.|Que el plan sea bueno, aunque sea dormir.|El viernes perdona casi todo.|Hoy se sale a tiempo.
+domingo weekend Domingo|Domingo de pijama sin culpa.|Desayuno largo, prisa ninguna.|Deja algo listo para mañana y ya.|Hoy se vale no hacer nada.|La siesta es patrimonio dominical.|Llama a quien extrañas.
+paciencia hourglass_top Paciencia|Lo bueno toma su tiempo.|Contar hasta diez sí sirve.|No todo se resuelve hoy.|La prisa suele salir cara.|Espera sin dejar de avanzar.|Respira antes de contestar.
+calma spa Calma|Suelta los hombros.|Un problema a la vez.|El ruido no siempre pide respuesta.|Haz una pausa sin explicarte.|La calma también se practica.|Mira por la ventana un minuto.
+valor shield Valentía|Pregunta aunque te tiemble la voz.|Empezar de nuevo pide agallas.|Di lo que sientes con respeto.|El miedo puede ir en el asiento de atrás.|Probar es mejor que imaginar.|Poner límites es valiente.
+suenos cloud Sueños|Escribe tu sueño y ponle fecha.|Un plan pequeño acerca uno grande.|No te rías de tus ideas, pruébalas.|Lo imposible a veces solo es nuevo.|Sueña en grande, empieza en chico.|Tu yo de niño estaría atento.
+familia family_restroom Familia|La casa suena mejor con risas.|Gracias por la comida de siempre.|Llamar no cuesta y vale mucho.|Familia es quien guarda tu plato.|Las historias repetidas también abrazan.|Un abrazo arregla la sobremesa.
+mama favorite Para mamá|Gracias por tus desvelos.|Tu comida no tiene competencia.|Me enseñaste a levantarme.|Contigo siempre hay un lugar seguro.|Te quiero más de lo que te digo.|Hoy tú descansas.
+papa handyman Para papá|Gracias por arreglar lo que rompí.|Tus chistes malos son buenísimos.|Aprendí mirándote.|Tu apoyo se siente.|Te quiero, aunque no conteste rápido.|Hoy yo invito.
+abuelos elderly Para los abuelos|Sus historias valen oro.|Nadie consiente como ustedes.|Gracias por la paciencia.|Su casa huele a cariño.|Quiero otra tarde juntos.|Lo que me enseñaron sigue conmigo.
+maestros school Para maestros|Gracias por explicar otra vez.|Su paciencia deja huella.|Aprendí más que la materia.|Gracias por creer en el grupo.|Un buen maestro se recuerda siempre.|Su trabajo importa.
+companeros groups Para compañeros|Gracias por cubrirme.|Buen equipo, menos estrés.|Se agradece quien avisa a tiempo.|Tu ayuda hizo la diferencia.|Con ustedes la junta se aguanta.|Celebremos la entrega.
+mascotas pets Mascotas|Mi perro cree que soy famoso.|El gato es el dueño, yo pago.|Llegar a casa y ver una cola feliz.|Pelos en la ropa, amor incluido.|Mi mascota escucha sin juzgar, casi.|Paseo diario, humor renovado.
+cafe coffee Café|Primero café, luego opiniones.|Una taza y negociamos.|El café no resuelve, pero acompaña.|Huele a que sí se puede.|Segunda taza, segunda oportunidad.|Sin azúcar y con esperanza.
+comida restaurant Comida|La salsa siempre pica un poco más.|No confíes en quien no comparte.|Recalentado sabe a victoria.|Un caldo cura el ánimo.|Siempre hay espacio para el postre.|La mesa junta a la gente.
+lluvia rainy Días de lluvia|Lluvia, cobija y algo caliente.|Huele a tierra mojada.|Hoy el tráfico gana.|Buen día para leer.|El paraguas se quedó en casa.|Que llueva, ya llegué.
+calor sunny Calor|Hace calor hasta en la sombra.|Hielo, por favor.|El ventilador es mi mejor amigo.|Hoy se suda sin moverse.|Agua fresca de jamaica al rescate.|Bloqueador antes de salir.
+frio ac_unit Frío|Cinco cobijas y contando.|El agua de la regadera tarda siglos.|Ponche y suéter.|Mis pies viven en el Ártico.|Atole para el alma.|Salir de la cama es deporte.
+viajes flight Viajes|La maleta nunca cierra a la primera.|Perderse también es conocer.|Guarda el boleto, guarda el recuerdo.|Come donde come la gente local.|El mejor recuerdo no cabe en foto.|Regresar también es bonito.
+playa beach_access Playa|Arena hasta en la memoria.|El mar no contesta correos.|Sombrilla y tiempo libre.|Olas en lugar de notificaciones.|Coco frío y sin prisa.|El atardecer no cobra entrada.
+naturaleza forest Naturaleza|Camina entre árboles.|El cielo cambia cada minuto.|Cuida el lugar que visitas.|Escucha los pájaros.|Una planta también enseña paciencia.|Llévate tu basura.
+musica music_note Música|Esa canción sabe demasiado.|Audífonos puestos, mundo en pausa.|Canta aunque desafines.|Cada etapa tiene su playlist.|El coro llega cuando hace falta.|Sube el volumen con cuidado.
+lectura auto_stories Lectura|Un capítulo más y ya.|Los libros abren puertas.|Releer es visitar a un amigo.|Dobla la esquina solo si es tuyo.|Leer despacio también vale.|Siempre hay un libro para hoy.
+cine movie Cine en casa|Palomitas primero, película después.|Elegir tardó más que verla.|No me cuentes el final.|Los créditos tienen sorpresa.|Maratón con cobija.|El villano tenía un punto.
+gamer sports_esports Gamers|Una partida más, dijo a las 3.|Perdí por el control, obviamente.|Guarda antes del jefe.|Se fue el internet en la final.|Buen juego a todos.|Subir de nivel también cansa.
+oficina business_center Oficina|Reunión para planear la reunión.|La impresora huele el miedo.|¿Me escuchan? Estaba en silencio.|Ese archivo es final definitivo dos.|La cafetera es zona neutral.|Sale a tu hora, sin culpa.
+escuela backpack Escuela|La tarea era para hoy.|Trabajo en equipo de una persona.|El recreo pasó volando.|Sí estudié, pero otra cosa.|La pluma prestada no regresa.|Último día, mejor día.
+vacaciones luggage Vacaciones|Fuera de la oficina y del planeta.|Alarma desactivada.|Hoy no sé qué día es.|El pendiente puede esperar.|Descansar era el plan.|Fotos, comida y siesta.
+deporte fitness_center Deporte|La primera vuelta es la difícil.|Calienta antes, agradécelo después.|Compite contigo.|Hoy diez minutos valen.|Toma agua.|El descanso también entrena.
+salud monitor_heart Cuidarte|Levántate y estira.|Mira lejos para descansar la vista.|Agenda esa revisión pendiente.|Lávate las manos.|Come con calma.|Duerme a tu hora hoy.
+dinero payments Dinero con humor|Mi quincena es un visitante breve.|Revisar el saldo es cine de terror.|Ahorro en suspiros.|La oferta me eligió a mí.|Invierto en antojos.|Fin de mes, modo creativo.
+tecnologia devices Tecnología|Apagar y prender sigue funcionando.|Haz respaldo hoy.|La actualización llega siempre tarde o temprano.|Batería al 2 por ciento, valor al 100.|El cargador desapareció.|Contraseña incorrecta, otra vez.
+redes smartphone Redes sociales|Piensa antes de publicar.|No compares tu día con su resumen.|Silenciar también es salud.|Verifica antes de reenviar.|El meme correcto, al grupo correcto.|Deja el celular en la comida.
+trafico traffic Tráfico|Cinco minutos en el mapa, cuarenta en la vida.|El semáforo sabe que tengo prisa.|Mi carril nunca avanza.|Podcast y paciencia.|Salir temprano también falla.|Claxon no mueve coches.
+siesta hotel Siesta|Veinte minutos, dijo.|La siesta no se disculpa.|Desperté en otro siglo.|El sillón me atrapó.|Cerrar los ojos cinco minutos.|Recargando personaje.
+antojo icecream Antojos|Un pan dulce no se piensa.|Se antojan esquites.|La nieve cura el calor.|Chocolate de emergencia.|Tacos a medianoche, sin juicio.|Solo una probadita.
+reencuentro waving_hand Reencuentros|Tanto tiempo, mismo cariño.|Hay chisme acumulado.|No cambiaste nada, bueno, un poco.|Hay que vernos más.|Qué gusto verte.|La foto es obligatoria.
+despedida logout Despedidas|Que te vaya muy bien.|La puerta queda abierta.|Gracias por todo lo compartido.|No es adiós, es luego te cuento.|Se te va a extrañar.|Avisa cuando llegues.
+boda diversity_1 Bodas|Que nunca falte la risa.|Equipo para toda la vida.|Que compartan el control remoto.|Felicidades por elegirse.|Que bailen aunque no haya música.|Amor y paciencia.
+bebe child_care Bebé en camino|Bienvenida a una vida nueva.|Que duerman algo, al menos.|Llega con pan bajo el brazo.|Felicidades a la familia.|Pañales y ternura.|Un corazón más en casa.
+graduacion workspace_premium Graduación|Lo lograste, con todo y desvelos.|El birrete te queda muy bien.|Ahora empieza otra aventura.|Orgullo total.|Cada materia valió la historia.|A celebrar.
+emprender storefront Emprender|Vende antes de perfeccionar.|Escucha a tu primer cliente.|Anota cada gasto.|Pequeño no es poco serio.|La constancia abre la cortina.|Cobra lo justo.
+disciplina alarm Disciplina|Hazlo aunque sea poquito.|El horario gana a la inspiración.|No rompas la racha dos días.|Prepara todo la noche anterior.|Menos promesas, más práctica.|Vuelve a empezar sin drama.
+creatividad brush Creatividad|La primera idea puede ser mala.|Dibuja sin borrar.|Mezcla dos cosas que no van.|Anota antes de olvidar.|Copiar no, inspirarse sí.|Juega con el material.
+optimismo sentiment_satisfied Optimismo|Algo bueno cabe hoy.|Todavía hay tarde.|Mañana trae otro intento.|Fíjate en lo que sí salió.|Puede mejorar.|Guarda espacio para la sorpresa.
+empatia volunteer_activism Empatía|Cada quien carga algo.|Pregunta antes de suponer.|Escuchar es ayudar.|Sé amable, no cuesta.|Cede el asiento.|Valida sin competir.
+humor mood Buen humor|Ríete del tropiezo, no del caído.|Guarda un chiste para emergencias.|La risa descansa.|Hoy se vale lo absurdo.|Sonríe en la foto.|Comparte algo que te dio risa.
+posada park Posadas|Que se rompa la piñata, no la paz.|Ponche con todo.|Pidan posada afinados.|Colación para el camino.|Velitas y buenos vecinos.|Nadie se va sin aguinaldo.
+anio-nuevo event_available Año nuevo|Propósitos pequeños, año amable.|Doce uvas y calma.|Gracias, año que se va.|Que llegue con salud.|Estrena cuaderno y actitud.|Menos pendientes, más abrazos.`
+.split('\n').forEach(l=>{const[h,...list]=l.split('|'),[id,i,...n]=h.split(' ');add('frases','frase-'+id,i,n.join(' '),'Toca para ver otra.',el=>{let last;el.innerHTML='<div class="out"></div><div class="btns"><button class="btn filled">'+ic('refresh')+'Otra</button></div>';const o=$('.out',el),go=()=>{let s;do s=pick(list);while(s===last);o.textContent=last=s};$('button',el).onclick=go;shareRow(el,()=>o.textContent);go()})});
+
+/* 30 memes: id icono nombre | diseño | icono(s) | textos */
+`madrugar alarm Madrugar|rows|alarm,snooze|Poner la alarma a las 6|Levantarse a las 8
+dieta restaurant La dieta|cols|eco,local_pizza|Plan|Ensalada|Hecho|Pizza familiar
+quincena payments Quincena|cols|savings,money_off|Día 15|Soy millonario|Día 17|Sopa instantánea
+estudiar menu_book Estudiando|cols|menu_book,smartphone|Plan|Cinco capítulos|Realidad|Tres horas de videos
+wifi wifi Sin internet|rows|wifi,wifi_off,sentiment_stressed|Todo normal|Se va el internet|Conozco a mi familia
+gym fitness_center Propósito de gimnasio|rows|fitness_center,hotel|Enero: todos los días|Febrero: ¿cuál gimnasio?
+mensaje chat El mensaje|rows|chat,schedule,sentiment_stressed|Mando mensaje|Visto hace tres horas|Repaso cada palabra
+limpieza cleaning_services Limpieza|cols|cleaning_services,photo_album|Iba a|Limpiar el cuarto|Terminé|Viendo fotos viejas
+cocinar skillet Chef en casa|rows|skillet,local_fire_department,delivery_dining|Sigo la receta|Algo huele raro|Pido a domicilio
+compras shopping_cart En el súper|cols|checklist,shopping_cart|Lista|Leche y huevo|Carrito|Todo menos leche
+heroe shield Héroe de casa|card|emoji_events|HÉROE DEL DÍA|Lavó los trastes sin que le pidieran|Merece descanso
+leyenda star Leyenda|card|star|LEYENDA|Llegó puntual una vez|Nadie lo pudo creer
+licencia badge Licencia para siesta|card|hotel|LICENCIA OFICIAL|Permiso para dormir la siesta|Válida hoy, de broma
+cupon redeem Cupón de abrazo|card|volunteer_activism|VALE POR|Un abrazo sin preguntas|No tiene caducidad
+premio trophy Premio al olvido|card|trophy|PREMIO|Entró a la cocina y olvidó a qué|Categoría profesional
+aviso campaign Aviso urgente|card|campaign|AVISO|Se acabó el papel de baño|Actúen con calma
+alerta warning Alerta del sistema|status|error|Batería social baja|Activar modo cobija|Tiempo estimado: un finde
+logro military_tech Logro desbloqueado|status|trophy|Contestaste una llamada|Sin ensayar antes|Experiencia +500
+jefe swords Jefe final|status|swords|Enemigo: el lunes|Vida: interminable|Arma: café doble
+inventario inventory_2 Inventario|status|backpack|Llaves: perdidas|Audífonos: enredados|Paciencia: 3 de 100
+modo tune Modo activado|status|bolt|Modo ahorro de energía|Respuestas: ajá|Movimiento: mínimo
+cinco-minutos hourglass_empty Cinco minutos más|big|hotel|Solo cinco minutos más|Tres horas después
+examen quiz Sorpresa en clase|big|quiz|Saquen una hoja|Mi alma saliendo del cuerpo
+pago credit_card Al ver el recibo|big|receipt_long|¿Cuánto de luz?|Desde hoy vivimos a oscuras
+llamada call Llamada inesperada|big|call|Me llaman sin avisar|¿Quién se atreve?
+foto photo_camera La foto grupal|big|photo_camera|Salí perfecto|Yo, con los ojos cerrados
+finde weekend Fin de semana|big|weekend|Tengo muchos planes|Todos en el sillón
+cargador battery_alert Cargador prestado|big|battery_alert|Me prestas tu cargador|Y nunca volvió
+tacos lunch_dining Antes y después de comer|rows|sentiment_dissatisfied,sentiment_very_satisfied|Con hambre no soy yo|Ya comí, los quiero a todos
+prioridades low_priority Prioridades|rows|assignment,tv,check_circle|Tarea urgente|Serie nueva|Elección obvia`
+.split('\n').forEach((l,k)=>{const[h,lay,icons,...d]=l.split('|'),[id,i,...n]=h.split(' ');meme(id,i,n.join(' '),lay,d,{e:icons.split(','),head:'[ AVISO ]',col:['#3f6fb0','#8a3b5c','#2f7d4f','#7a5a36','#6750a4'][k%5]})});
+
+/* 30 juegos de cartas para grupo */
+`verdad-pareja favorite Preguntas en pareja|¿Qué te enamoró primero?|¿Cuál es tu recuerdo favorito juntos?|¿Qué plan quieres repetir?|¿Cómo te gusta que te consientan?|¿Qué canción es nuestra?|¿Qué viaje haremos?
+verdad-familia family_restroom Preguntas en familia|¿Cuál es tu platillo favorito de casa?|¿Qué travesura hiciste de niño?|¿Qué tradición quieres conservar?|¿Quién cuenta las mejores historias?|¿Qué te hace sentir orgulloso?|¿Qué haríamos un sábado perfecto?
+verdad-amigos groups Preguntas entre amigos|¿Cómo nos conocimos según tú?|¿Cuál fue nuestra mejor salida?|¿Qué apodo me pondrías?|¿En qué soy muy predecible?|¿Qué plan le debemos al grupo?|¿Quién llega siempre tarde?
+rompehielo ac_unit Rompehielo|Di tu nombre y tu antojo de hoy|¿Qué serie estás viendo?|¿Perros, gatos o plantas?|¿Qué talento inútil tienes?|¿Cuál fue lo mejor de tu semana?|¿Qué comida nunca rechazas?
+reto-fisico directions_run Retos con movimiento|Mantén un pie arriba 20 segundos|Haz cinco saltos|Toca la punta de tus pies|Camina como pingüino|Gira dos veces y saluda|Estira los brazos al cielo
+reto-voz mic Retos de voz|Canta el abecedario como ópera|Narra lo que ves como documental|Habla susurrando un turno|Di un trabalenguas tres veces|Anuncia un producto inventado|Imita una contestadora
+reto-arte palette Retos de dibujo|Dibuja tu casa en 20 segundos|Dibuja con la otra mano|Dibuja un taco feliz|Retrata a alguien sin levantar el lápiz|Inventa un animal|Diseña un logo para el grupo
+reto-cocina soup_kitchen Retos de cocina|Cocina con tres ingredientes|Inventa el nombre de un platillo|Prepara agua fresca|Arma un sándwich artístico|Prueba una fruta que casi no comas|Ordena las especias
+reto-amable volunteer_activism Retos de amabilidad|Manda un gracias pendiente|Haz un cumplido sincero|Ayuda sin que te lo pidan|Llama a alguien mayor|Comparte algo de comer|Deja el lugar mejor de como estaba
+reto-foto photo_camera Retos de foto|Foto de algo azul|Foto de una sombra curiosa|Foto que parezca gigante|Foto de tu vista favorita|Foto de algo redondo|Foto de un detalle que nadie nota
+prefieres-comida lunch_dining ¿Qué prefieres? Comida|¿Tacos o pizza?|¿Chilaquiles verdes o rojos?|¿Helado o pastel?|¿Picante siempre o nunca?|¿Café o chocolate?|¿Desayunar o cenar fuera?
+prefieres-poderes bolt ¿Qué prefieres? Poderes|¿Teletransporte o parar el tiempo?|¿Leer mentes o ver el futuro?|¿Súper fuerza o súper velocidad?|¿Respirar bajo el agua o volar?|¿Curar o no cansarte?|¿Hablar con plantas o máquinas?
+prefieres-vida balance ¿Qué prefieres? La vida|¿Ciudad o pueblo?|¿Madrugar o desvelarte?|¿Trabajar en casa o fuera?|¿Ahorrar o viajar?|¿Pocos amigos cercanos o muchos?|¿Planear o improvisar?
+quien-es person_search ¿Quién del grupo?|¿Quién sobreviviría en una isla?|¿Quién se duerme primero?|¿Quién sería famoso?|¿Quién olvida las llaves?|¿Quién cocina mejor?|¿Quién contesta más tarde?
+yo-nunca-escuela school Yo nunca: escuela|He imitado a un maestro|He olvidado la mochila|He estudiado en el transporte|He llegado con el uniforme equivocado|He hecho una maqueta de madrugada|He levantado la mano sin saber
+yo-nunca-viajes flight Yo nunca: viajes|He perdido un camión|He empacado de más|He dormido en una terminal|He olvidado el cepillo de dientes|He tomado el rumbo contrario|He comprado un recuerdo inútil
+yo-nunca-comida restaurant Yo nunca: comida|He quemado agua hasta secar la olla|He comido pastel de desayuno|He fingido que algo sabía rico|He pedido por foto|He escondido un dulce|He cenado cereal tres días
+historias edit_note Historia en cadena|Un gato encontró una llave dorada...|El elevador se detuvo en un piso que no existía...|La abuela guardaba un mapa...|A medianoche sonó el timbre...|El café empezó a hablar...|Un paraguas voló sobre la ciudad...
+mimica-peliculas movie Mímica de escenas|Un naufragio|Una persecución|Un baile elegante|Una invasión de robots|Un partido ganado al final|Una despedida en el aeropuerto
+mimica-oficios engineering Mímica de oficios|Dentista|Panadero|Bombero|Fotógrafo|Jardinero|Piloto
+mimica-animales pets Mímica de animales|Canguro|Ajolote|Elefante|Pollo|Perezoso|Cangrejo
+dibuja draw Adivina el dibujo|Faro|Sandía|Bicicleta|Volcán|Paraguas|Cohete
+palabra-prohibida block Palabra prohibida|Playa (sin decir: mar, arena, sol)|Pizza (sin decir: queso, Italia, rebanada)|Escuela (sin decir: clase, maestro, tarea)|Perro (sin decir: ladrar, mascota, hueso)|Lluvia (sin decir: agua, nube, paraguas)|Cine (sin decir: película, palomitas, pantalla)
+categorias category Basta de categorías|Frutas con M|Países con C|Animales con P|Comidas con T|Nombres con A|Cosas de cocina con S
+castigos gavel Castigos ligeros|Sirve el agua a todos|Cuenta un chiste|Haz de mesero una ronda|Di tres cosas buenas de alguien|Canta un coro inventado|Recoge los vasos
+plan-casa house Plan en casa|Torneo de juegos de mesa|Noche de cocina|Cine con cobijas|Karaoke|Armar un rompecabezas|Ver fotos antiguas
+plan-fuera park Plan al aire libre|Picnic|Paseo en bici|Visitar un mercado|Caminar por el centro|Ir a un parque|Buscar el atardecer
+plan-pareja local_florist Plan en pareja|Cocinar juntos|Cita sin celulares|Paseo por un barrio nuevo|Escribirse una carta|Noche de postres|Repetir la primera cita
+regalos redeem Ideas de regalo|Una carta escrita a mano|Una planta|Un libro con dedicatoria|Fotos impresas|Un vale de desayuno|Su botana favorita
+peli-genero theaters ¿Qué género vemos?|Comedia|Animación|Aventura|Misterio|Documental|Ciencia ficción`
+.split('\n').forEach(l=>{const[h,...list]=l.split('|'),[id,i,...n]=h.split(' ');mazo(id,i,n.join(' '),list.join('|'))});
+/* 10 sorteos */
+spin('dado-doble','casino','Dos dados','Con suma y aviso de pares.',[],()=>{const a=1+rnd(6),b=1+rnd(6);return `${a} y ${b} = ${a+b}${a===b?' · ¡Par!':''}`},'Lanzar');
+spin('letra','abc','Letra al azar','Para jugar basta.',[],()=>pick('ABCDEFGHIJLMNOPRSTUV'),'Sacar');
+spin('color','palette','Color al azar','Con su código.',[],()=>'#'+rnd(16777216).toString(16).padStart(6,'0').toUpperCase(),'Sacar');
+spin('hora-azar','schedule','Hora al azar','Para citas sorpresa.',[],()=>String(10+rnd(11)).padStart(2,'0')+':'+pick(['00','15','30','45']));
+spin('fecha-azar','event','Fecha al azar','Dentro de los próximos días.',[['n','Dentro de cuántos días','number',60]],v=>new Date(Date.now()+(1+rnd(Math.max(1,v.n|0)))*864e5).toLocaleDateString('es-MX',{dateStyle:'full'}));
+spin('pin','password','PIN aleatorio','Se genera en tu dispositivo.',[['n','Dígitos','number',6]],v=>Array.from(crypto.getRandomValues(new Uint32Array(Math.max(4,Math.min(12,v.n|0)))),x=>x%10).join(''),'Generar');
+spin('ganadores','trophy','Varios ganadores','Rifa sin repetir.',[GRUPO,['n','Ganadores','number',2]],v=>shuffle(lines(v.group)).slice(0,Math.max(1,v.n|0)).map((x,i)=>`${i+1}. ${x}`).join('\n'));
+spin('tareas-casa','cleaning_services','Repartir quehaceres','Cada quien su parte.',[GRUPO,['t','Tareas (separadas por comas)','area','Trastes, Basura, Barrer, Baño']],v=>{const p=shuffle(lines(v.group));return shuffle(lines(v.t)).map((t,i)=>`${t}: ${p[i%p.length]}`).join('\n')});
+spin('asientos','chair','Sortear asientos','Acomoda a la mesa.',[GRUPO],v=>shuffle(lines(v.group)).map((x,i)=>`Lugar ${i+1}: ${x}`).join('\n'));
+spin('torneo','account_tree','Armar torneo','Cruces al azar.',[GRUPO],v=>{const a=shuffle(lines(v.group)),r=[];while(a.length>1)r.push(a.shift()+' vs '+a.shift());if(a.length)r.push(a[0]+' pasa directo');return r.join('\n')});
+})();
+
+</script>
+<script>
+(()=>{
+const trivia=(id,i,n,s)=>G('trivia-'+id,i,n,'Preguntas al azar.',quiz(bank(s)));
+trivia('animales','pets','Trivia de animales','¿Cuál es un mamífero?|Delfín|Tiburón|Pulpo;¿Cuántos corazones tiene un pulpo?|3|1|2;¿Cuál pone huevos?|Ornitorrinco|Murciélago|Ballena;Cría de la rana|Renacuajo|Larva de pez|Potro;¿Animal terrestre más alto?|Jirafa|Elefante|Camello;¿Qué come el panda sobre todo?|Bambú|Pescado|Miel;¿Cuál vuela?|Murciélago|Avestruz|Pingüino;¿Cuántas patas tiene un insecto?|6|8|10');
+trivia('espacio','rocket_launch','Trivia del espacio','¿Planeta rojo?|Marte|Venus|Júpiter;¿Estrella del sistema solar?|El Sol|Sirio|Polaris;¿Satélite natural de la Tierra?|La Luna|Titán|Europa;¿Planeta con anillos muy visibles?|Saturno|Mercurio|Marte;¿Cuántos planetas hay en el sistema solar?|8|9|7;¿Primer humano en la Luna?|Neil Armstrong|Yuri Gagarin|Buzz Aldrin;¿Primer humano en el espacio?|Yuri Gagarin|Neil Armstrong|John Glenn;¿Nuestra galaxia?|Vía Láctea|Andrómeda|Triángulo');
+trivia('cuerpo','accessibility_new','Trivia del cuerpo humano','¿Órgano más grande?|Piel|Hígado|Pulmón;¿Dónde está el fémur?|Muslo|Brazo|Cabeza;¿Qué células transportan oxígeno?|Glóbulos rojos|Glóbulos blancos|Plaquetas;¿Cuántos pulmones solemos tener?|2|1|4;¿Qué órgano filtra la sangre y produce orina?|Riñón|Estómago|Bazo;¿Cuántos sentidos clásicos hay?|5|4|7;¿Dónde se absorben más los nutrientes?|Intestino delgado|Esófago|Boca;¿Qué protege el cráneo?|Cerebro|Corazón|Pulmones');
+trivia('historia','account_balance','Trivia de historia','¿Quién construyó Machu Picchu?|Incas|Mayas|Romanos;¿Dónde están las pirámides de Guiza?|Egipto|Sudán|Irak;¿Año de inicio de la Revolución francesa?|1789|1810|1492;¿Capital del imperio mexica?|Tenochtitlan|Teotihuacan|Palenque;¿Año en que terminó la Segunda Guerra Mundial?|1945|1939|1950;¿Quién inventó la imprenta de tipos móviles en Europa?|Gutenberg|Edison|Newton;¿Año en que cayó el muro de Berlín?|1989|1975|1995;¿Idioma del Imperio romano?|Latín|Griego moderno|Francés');
+trivia('deportes','sports_soccer','Trivia de deportes','¿Cuántos jugadores por equipo en básquetbol en cancha?|5|6|7;¿Cada cuántos años son los Juegos Olímpicos de verano?|4|2|5;¿Deporte con raqueta y gallito?|Bádminton|Squash|Tenis de mesa;¿Cuánto mide un maratón en km?|42.195|21|50;¿Jugadores por equipo en voleibol de sala en cancha?|6|5|8;¿En qué deporte se usa un diamante?|Béisbol|Golf|Hockey;¿Color de tarjeta que expulsa en fútbol?|Roja|Amarilla|Azul;¿Aros en el símbolo olímpico?|5|4|6');
+trivia('comida','restaurant','Trivia de comida','¿Ingrediente base del hummus?|Garbanzo|Lenteja|Frijol;¿De dónde viene el chocolate?|Cacao|Café|Vainilla;¿Cereal del sake?|Arroz|Trigo|Maíz;¿Base de la masa de tortilla tradicional?|Maíz nixtamalizado|Papa|Avena;¿País de origen de la paella?|España|Italia|Portugal;¿Qué se fermenta para hacer yogur?|Leche|Jugo|Agua;¿Especia de la flor de un crocus?|Azafrán|Canela|Clavo;¿Fruta del guacamole?|Aguacate|Mango|Pera');
+trivia('musica','music_note','Trivia de música','¿Cuántas cuerdas tiene una guitarra común?|6|4|8;¿Cuántas cuerdas tiene un violín?|4|6|5;¿Qué instrumento usa baquetas?|Batería|Flauta|Arpa;¿Notas naturales en la escala?|7|5|12;¿Voz femenina más aguda?|Soprano|Contralto|Barítono;¿Instrumento de viento?|Clarinete|Chelo|Timbal;¿Quién compuso la Novena Sinfonía coral?|Beethoven|Mozart|Bach;¿Música tradicional de Jalisco?|Mariachi|Tango|Flamenco');
+trivia('lengua','spellcheck','Trivia de lengua','¿Palabra aguda?|Canción|Árbol|Música;Sinónimo de feliz|Contento|Triste|Serio;Antónimo de amplio|Estrecho|Grande|Largo;¿Qué palabra es esdrújula?|Pájaro|Reloj|Mesa;Plural de lápiz|Lápices|Lápizes|Lápiz;¿Cuál es un verbo?|Correr|Azul|Casa;¿Cuál es un adjetivo?|Rápido|Saltar|Ayer;Diminutivo de flor|Florecita|Florón|Florería');
+trivia('ingles','translate','Trivia de inglés','Apple|Manzana|Pera|Uva;Dog|Perro|Gato|Pato;House|Casa|Caballo|Hueso;Book|Libro|Boca|Bote;Water|Agua|Guante|Viento;Window|Ventana|Viento|Vino;Kitchen|Cocina|Gatito|Sala;Library|Biblioteca|Librería|Libertad');
+trivia('tecnologia','devices','Trivia de tecnología','¿Qué significa WWW?|World Wide Web|World Web Wifi|Wide World Window;¿Cuántos bits tiene un byte?|8|4|16;¿Qué parte ejecuta las instrucciones?|Procesador|Monitor|Teclado;¿Lenguaje de estructura de páginas web?|HTML|PDF|MP3;¿Qué hace un navegador?|Muestra páginas web|Imprime billetes|Enfría el equipo;Memoria que se borra al apagar|RAM|SSD|USB;¿Qué es el phishing?|Engaño para robar datos|Un videojuego|Un cable;¿Sistema de numeración de las computadoras?|Binario|Romano|Maya');
+trivia('arte','palette','Trivia de arte','¿Quién pintó la Mona Lisa?|Leonardo da Vinci|Picasso|Van Gogh;¿Quién pintó La noche estrellada?|Van Gogh|Monet|Dalí;Pintora mexicana de autorretratos famosos|Frida Kahlo|Remedios Varo|Leonora Carrington;Colores primarios de pigmento tradicionales|Rojo, amarillo y azul|Verde, naranja y morado|Negro, blanco y gris;Arte de doblar papel|Origami|Ikebana|Bonsái;¿Quién esculpió el David florentino famoso?|Miguel Ángel|Rafael|Rodin;Muralista mexicano|Diego Rivera|Claude Monet|Andy Warhol;Arte de escribir bonito|Caligrafía|Cartografía|Coreografía');
+trivia('banderas','flag','Trivia de banderas','País con un círculo rojo sobre blanco|Japón|Canadá|Suiza;Bandera con hoja de arce|Canadá|Perú|Austria;Cruz blanca sobre fondo rojo, cuadrada|Suiza|Grecia|Suecia;Verde, blanco y rojo con águila|México|Italia|Irlanda;Verde con rombo amarillo|Brasil|Portugal|Bolivia;Azul, blanco y rojo en franjas verticales|Francia|Países Bajos|Rusia;Azul con cruz amarilla|Suecia|Finlandia|Noruega;Sol de Mayo en celeste y blanco|Argentina|Guatemala|Nicaragua');
+trivia('monedas','currency_exchange','Trivia de monedas','Moneda de Estados Unidos|Dólar|Euro|Peso;Moneda común en Francia|Euro|Franco suizo|Libra;Moneda del Reino Unido|Libra esterlina|Euro|Corona;Moneda de Perú|Sol|Bolívar|Real;Moneda de Brasil|Real|Peso|Cruzado;Moneda de la India|Rupia|Yen|Dírham;Moneda de China|Yuan|Won|Baht;Moneda de Guatemala|Quetzal|Lempira|Colón');
+trivia('vial','traffic','Trivia vial','Luz roja del semáforo|Alto|Siga|Acelere;¿Quién tiene prioridad en el paso peatonal?|Peatón|Auto|Moto;¿Se puede usar el celular al conducir en la mano?|No|Sí|Solo en curvas;Antes de cambiar de carril|Usa direccional|Toca claxon|Frena en seco;En el auto, el cinturón es para|Todos|Solo conductor|Solo adelante;En bici de noche conviene|Usar luces|Vestir negro|Ir en sentido contrario;Ante una ambulancia con sirena|Ceder el paso|Seguirla|Ignorarla;Luz amarilla|Precaución, prepárate a parar|Vuelta libre|Estacionarse');
+trivia('ambiente','recycling','Trivia del medio ambiente','¿Qué se composta?|Cáscaras de fruta|Pilas|Vidrio;¿Qué es energía renovable?|Solar|Carbón|Petróleo;Las pilas usadas van|A un punto de acopio|Al drenaje|A la composta;¿Qué gasta menos agua?|Regadera corta|Manguera abierta|Tina llena;Gas asociado al calentamiento global|Dióxido de carbono|Neón|Argón;Primera de las tres R|Reducir|Romper|Regalar;El aceite usado de cocina|No se tira al drenaje|Se vierte al río|Se riega en plantas;¿Qué polinizan las abejas?|Plantas con flor|Rocas|Hongos');
+trivia('logica','psychology','Trivia de lógica','Si hoy es lunes, pasado mañana es|Miércoles|Martes|Jueves;¿Qué pesa más, 1 kg de plumas o 1 kg de hierro?|Igual|Hierro|Plumas;Sigue: 2, 4, 8, 16|32|24|18;Un gallo pone un huevo en el techo, ¿hacia dónde cae?|Los gallos no ponen huevos|Izquierda|Derecha;¿Cuántos meses tienen 28 días o más?|12|1|11;Si adelantas al segundo lugar, quedas|Segundo|Primero|Tercero;Sigue: lunes, miércoles, viernes|Domingo|Sábado|Jueves;Mitad de 8 más 2|6|5|3');
+const words=(id,i,n,hint,w)=>G('ahorcado-'+id,i,n,'Sin acentos.',hangman(w.split(' '),hint));
+words('frutas','nutrition','Ahorcado de frutas','Fruta','manzana platano sandia papaya guayaba mango fresa durazno ciruela mandarina toronja tamarindo');
+words('paises','public','Ahorcado de países','País','mexico peru chile canada brasil japon egipto francia italia colombia argentina noruega');
+words('comida','ramen_dining','Ahorcado de comida','Comida','tamal pozole enchiladas quesadilla chilaquiles sopes mole tostada ensalada lasaña');
+words('profesiones','work','Ahorcado de oficios','Oficio','maestro doctora bombero panadero carpintero enfermera abogado piloto jardinero veterinaria');
+words('deportes','sports','Ahorcado de deportes','Deporte','futbol beisbol natacion ciclismo atletismo voleibol boxeo esgrima gimnasia karate');
+words('casa','chair','Ahorcado de la casa','Cosa de casa','ventana cortina almohada licuadora escalera lampara espejo alfombra sillon refrigerador');
+words('escuela','school','Ahorcado escolar','Cosa de escuela','cuaderno lapicera pizarron mochila tijeras compas regla pegamento diccionario sacapuntas');
+words('cuerpo','accessibility_new','Ahorcado del cuerpo','Parte del cuerpo','cabeza rodilla tobillo hombro pestaña ombligo muñeca garganta espalda codo');
+words('ropa','checkroom','Ahorcado de ropa','Prenda','camisa pantalon bufanda sombrero zapatos calcetines chamarra vestido guantes corbata');
+words('colores','palette','Ahorcado de colores','Color','amarillo morado naranja turquesa violeta celeste escarlata dorado plateado magenta');
+const theme=(id,i,n,set)=>G('memorama-'+id,i,n,'8 parejas.',memo(4,8,set.split(' ')));
+theme('transporte','directions_car','Memorama de transportes','directions_car directions_bus directions_bike flight train sailing rocket_launch two_wheeler');
+theme('clima','cloud','Memorama del clima','sunny cloud rainy ac_unit thunderstorm air foggy dark_mode');
+theme('casa','home','Memorama de la casa','chair bed bathtub kitchen tv door_front light yard');
+theme('deportes','sports_soccer','Memorama de deportes','sports_soccer sports_basketball sports_tennis sports_baseball sports_volleyball pool sports_golf sports_football');
+theme('musica','piano','Memorama musical','piano music_note headphones mic album radio queue_music speaker');
+theme('oficina','business_center','Memorama de oficina','print mail call folder edit content_cut attach_file calculate');
+theme('herramientas','handyman','Memorama de herramientas','handyman construction build hardware plumbing carpenter format_paint square_foot');
+theme('tecnologia','devices','Memorama tecnológico','smartphone computer watch keyboard mouse videogame_asset photo_camera router');
+const type=(id,i,n,list)=>G('escribe-'+id,i,n,'Mide tus palabras por minuto.',typing(list));
+type('cortas','speed','Escritura: frases cortas',['El sol sale temprano.','Hoy hay sopa caliente.','Mi gato duerme mucho.','Vamos al parque ya.']);
+type('largas','notes','Escritura: frases largas',['Cuando la tarde refresca, los vecinos sacan sus sillas y platican hasta que anochece.','Quien aprende a escuchar con calma descubre historias que no aparecen en ningún libro.']);
+type('numeros','pin','Escritura: con números',['El camión 45 pasa a las 7:30 y cuesta 12 pesos.','Compré 3 kilos a 28 pesos y 2 litros a 19.']);
+type('signos','question_mark','Escritura: con signos',['¿Vienes hoy? ¡Claro que sí! Llego a las ocho.','Trae: pan, leche, huevo; y, si puedes, fruta.']);
+type('naturaleza','forest','Escritura: naturaleza',['El río baja entre piedras mientras las garzas esperan en la orilla.','Las jacarandas pintan de morado las calles en primavera.']);
+type('cocina','skillet','Escritura: recetas',['Pica la cebolla, sofríela en aceite y agrega el jitomate molido.','Hierve el agua, añade canela y deja reposar el café de olla.']);
+const num=(id,i,n,f)=>G(id,i,n,'Cálculo con opciones.',quiz(k=>Array.from({length:k},()=>{const[q,r]=f(),w=new Set();while(w.size<3){const x=r+pick([-10,-4,-3,-2,-1,1,2,3,4,10]);if(x!==r)w.add(x)}return[q,String(r),...[...w].map(String)]})));
+num('dobles','exposure','Dobles',()=>{const a=2+rnd(200);return[`El doble de ${a}`,a*2]});
+num('mitades','splitscreen','Mitades',()=>{const a=1+rnd(200);return[`La mitad de ${a*2}`,a]});
+num('cuadrados','crop_square','Cuadrados',()=>{const a=2+rnd(19);return[`${a}² = ?`,a*a]});
+num('raices','square_foot','Raíces cuadradas',()=>{const a=2+rnd(19);return[`Raíz de ${a*a}`,a]});
+num('secuencias','linear_scale','Secuencias',()=>{const a=rnd(20),s=2+rnd(9);return[`${a}, ${a+s}, ${a+2*s}, ${a+3*s}, ?`,a+4*s]});
+num('porcentajes-reto','percent','Reto de porcentajes',()=>{const p=pick([10,20,25,50,75]),b=20*(1+rnd(30));return[`${p} % de ${b}`,p*b/100]});
+num('incognita','help','Número perdido',()=>{const a=2+rnd(50),x=2+rnd(50);return[`${a} + ? = ${a+x}`,x]});
+num('jerarquia','functions','Orden de operaciones',()=>{const a=1+rnd(20),b=2+rnd(9),c=2+rnd(9);return[`${a} + ${b} × ${c}`,a+b*c]});
+num('negativos','thermostat','Números negativos',()=>{const a=rnd(21)-10,b=rnd(21)-10;return[`(${a}) + (${b})`,a+b]});
+G('puzzle-24','apps','Rompecabezas de 24','5×5, para expertos.',puzzle(5));
+G('luces-mini','flare','Apaga las luces mini','3×3.',lights(3));
+G('luces-media','wb_incandescent','Apaga las luces medio','4×4.',lights(4));
+G('2048-mini','filter_9_plus','2048 mini','3×3, muy apretado.',g2048(3));
+G('2048-gigante','background_grid_small','2048 gigante','6×6.',g2048(6));
+G('buscaminas-mini','flag_circle','Buscaminas mini','6×6 con 5 minas.',mines(6,6,5));
+G('buscaminas-experto','crisis_alert','Buscaminas experto','10×14 con 35 minas.',mines(10,14,35));
+G('cuatro-en-cuadro','tag','Cuatro en cuadro','Cuatro en línea en 5×5 contra la máquina.',lineGame(5,5,4,false,true));
+G('seis-en-linea','view_comfy','Cuatro libre para dos','Cuatro en línea sin gravedad, 7×7.',lineGame(7,7,4,false,false));
+G('memorama-infantil','child_care','Memorama infantil','6 parejas.',memo(3,6,['pets','star','favorite','rocket_launch','cake','sunny']));
+G('clics-5','touch_app','Clics en 5 segundos','Explosión de velocidad.',timed(5,(b,hit)=>{const c=grid(b,1,1,hit)[0];c.innerHTML=ic('touch_app')}));
+})();
+
+</script>
+<script>
+(()=>{
+/* Día a día: 20 listas, 10 temporizadores, 10 calculadoras */
+`maleta luggage Maleta de viaje|Ropa|Cepillo de dientes|Cargador|Identificación
+playa beach_access Lista para la playa|Bloqueador|Toalla|Agua|Gorra
+campamento camping Lista de campamento|Casa de campaña|Lámpara|Cobija|Botiquín
+escuela backpack Mochila escolar|Cuadernos|Estuche|Agua|Tarea
+oficina business_center Antes de ir al trabajo|Llaves|Gafete|Comida|Cargador
+limpieza cleaning_services Limpieza semanal|Barrer|Trapear|Baño|Cambiar sábanas
+limpieza-diaria mop Limpieza de 10 minutos|Tender cama|Lavar trastes|Sacar basura
+despensa grocery Despensa básica|Arroz|Frijol|Aceite|Sal
+fiesta celebration Organizar fiesta|Invitaciones|Comida|Bebidas|Música
+posada park Organizar posada|Piñata|Ponche|Velas|Aguinaldos
+mudanza local_shipping Mudanza|Cajas|Etiquetas|Avisar servicios|Revisar cajones
+emergencia medical_services Mochila de emergencia|Agua|Linterna|Radio|Copias de documentos
+auto directions_car Revisión del auto|Llantas|Aceite|Luces|Documentos
+mascota pets Cuidado de mascota|Comida|Agua limpia|Paseo|Vacunas al día
+plantas potted_plant Cuidado de plantas|Regar|Revisar hojas|Dar luz
+manana wb_twilight Rutina de mañana|Agua|Estirar|Desayunar
+noche nightlight Rutina de noche|Alistar ropa|Apagar pantallas|Lavar dientes
+compras-navidad redeem Regalos navideños|Familia|Amistades|Intercambio
+peliculas movie Películas por ver|Agrega la primera
+libros menu_book Libros por leer|Agrega el primero`
+.split('\n').forEach(l=>{const[h,...ex]=l.split('|'),[id,i,...n]=h.split(' ');list('lista-'+id,i,n.join(' '),'Marca lo que ya está.',ex)});
+`dientes dentistry Lavado de dientes|2
+manos soap Lavado de manos|0.34
+te emoji_food_beverage Reposo del té|3,5,7
+pasta dinner_dining Cocer pasta|8,10,12
+plancha fitness_center Plancha de ejercicio|0.5,1,2
+meditacion self_improvement Meditación|3,5,10,20
+ojos visibility Descanso de la vista|20,0.34
+lectura auto_stories Sesión de lectura|10,20,30
+ordenar timer_10 Reto de ordenar|10,15
+horno oven Horno|15,25,35,45`
+.split('\n').forEach(l=>{const[h,p]=l.split('|'),[id,i,...n]=h.split(' ');timer('tiempo-'+id,i,n.join(' '),false,p.split(',').map(Number))});
+D_('agua-diaria','water_full','Meta de agua','Orientativa para adultos sanos.',[N('p','Peso (kg)',65)],v=>{pos(v.p);return `Alrededor de ${fmt(v.p*.033,1)} L al día.\nTu médico puede indicar otra cantidad.`});
+D_('pasta-porcion','dinner_dining','Pasta por persona','Cantidad en seco.',[N('p','Personas',4)],v=>{pos(v.p);return `${fmt(v.p*90)} g de pasta`});
+D_('bebidas','local_bar','Bebidas para fiesta','Sin contar hielo.',[N('p','Personas',20),N('h','Horas',4)],v=>{pos(v.p,v.h);return `${fmt(v.p*(.5+v.h*.25),1)} L de bebida\n${Math.ceil(v.p*(1+v.h))} vasos`});
+D_('hielo','ac_unit','Hielo para reunión','Estimado.',[N('p','Personas',20)],v=>{pos(v.p);return `${Math.ceil(v.p*.5)} kg de hielo`});
+D_('tiempo-descarga','download','Tiempo de descarga','Según tu internet.',[N('t','Tamaño (GB)',4),N('v','Velocidad (Mbps)',50)],v=>{pos(v.t,v.v);const s=Math.round(v.t*8000/v.v);return `${s/3600|0} h ${(s%3600)/60|0} min ${s%60} s`});
+D_('pasos','footprint','Pasos a kilómetros','Aproximado.',[N('p','Pasos',8000),N('z','Zancada (cm)',70)],v=>`${fmt(v.p*v.z/100000,2)} km`);
+D_('ritmo','directions_run','Ritmo al correr','Minutos por kilómetro.',[N('d','Distancia (km)',5),N('t','Tiempo (min)',32)],v=>{pos(v.d,v.t);const s=Math.round(v.t*60/v.d);return `${s/60|0}:${String(s%60).padStart(2,'0')} min por km\n${fmt(v.d/v.t*60,1)} km/h`});
+D_('maceta','potted_plant','Tierra para maceta','Maceta cilíndrica.',[N('d','Diámetro (cm)',30),N('h','Alto (cm)',25)],v=>{pos(v.d,v.h);return `${fmt(Math.PI*(v.d/2)**2*v.h/1000,1)} L de tierra`});
+D_('cortinas','curtains','Tela para cortinas','Con vuelo.',[N('a','Ancho de ventana (m)',2),N('h','Alto (m)',2.2),N('f','Vuelo (veces)',2)],v=>{pos(v.a,v.h,v.f);return `Ancho de tela: ${fmt(v.a*v.f)} m\nAlto: ${fmt(v.h+.2)} m con dobladillos`});
+D_('tapiz','wallpaper','Rollos de tapiz','Con margen de 10 %.',[N('a','Ancho total de muros (m)',8),N('h','Alto (m)',2.4),N('r','m² por rollo',5)],v=>{pos(v.a,v.h,v.r);return `${Math.ceil(v.a*v.h*1.1/v.r)} rollos`});
+/* Dinero: 25 */
+const M=x=>'$'+fmt(x),Q=(id,i,n,d,f,fn)=>P(id,i,n,d,f,fn);
+Q('aumento','trending_up','Aumento de sueldo','Nuevo sueldo.',[N('s','Sueldo ($)',12000),N('p','Aumento (%)',6)],v=>`Nuevo: ${M(v.s*(1+v.p/100))}\nDiferencia: ${M(v.s*v.p/100)}`);
+Q('inflacion','price_change','Efecto de la inflación','Poder de compra estimado.',[N('m','Monto ($)',1000),N('i','Inflación anual (%)',4),N('a','Años',5)],v=>{const f=(1+v.i/100)**v.a;return `Costará ${M(v.m*f)}\nTus ${M(v.m)} equivaldrán a ${M(v.m/f)}`});
+Q('margen','storefront','Margen de ganancia','Para vender.',[N('c','Costo ($)',60),N('p','Precio de venta ($)',100)],v=>{pos(v.c,v.p);return `Ganancia ${M(v.p-v.c)}\nMargen ${fmt((v.p-v.c)/v.p*100,1)} %\nSobre costo ${fmt((v.p-v.c)/v.c*100,1)} %`});
+Q('precio-venta','sell','Poner precio de venta','Según margen deseado.',[N('c','Costo ($)',60),N('m','Margen (%)',40)],v=>{if(v.m>=100)throw new Error('El margen debe ser menor a 100.');return `Vende en ${M(v.c/(1-v.m/100))}`});
+Q('equilibrio','balance','Punto de equilibrio','Cuántas piezas vender.',[N('f','Gastos fijos ($)',3000),N('p','Precio ($)',50),N('c','Costo por pieza ($)',20)],v=>{if(v.p<=v.c)throw new Error('El precio debe superar al costo.');return `${Math.ceil(v.f/(v.p-v.c))} piezas`});
+Q('comision','handshake','Comisión de venta','Cuánto ganas.',[N('v','Ventas ($)',20000),N('p','Comisión (%)',5)],v=>M(v.v*v.p/100));
+Q('antes-descuento','history','Precio original','Antes del descuento.',[N('p','Precio pagado ($)',700),N('d','Descuento (%)',30)],v=>{if(v.d>=100)throw new Error('Debe ser menor a 100.');return M(v.p/(1-v.d/100))});
+Q('tres-por-dos','filter_3','Promoción 3×2','Precio real por pieza.',[N('p','Precio por pieza ($)',30),N('n','Piezas',7)],v=>{const n=v.n|0;return `Pagas ${M((n-Math.floor(n/3))*v.p)}\nAhorras ${M(Math.floor(n/3)*v.p)}`});
+Q('segundo-mitad','looks_two','Segunda pieza a mitad','Cuánto pagas.',[N('p','Precio ($)',100),N('n','Piezas',4)],v=>{const n=v.n|0;return M(n*v.p-Math.floor(n/2)*v.p/2)});
+Q('suscripciones','subscriptions','Total de suscripciones','Precios separados por comas.',[Tx('l','Pagos mensuales','199, 129, 99')],v=>{const a=v.l.split(/[,\s]+/).filter(Boolean).map(Number);if(a.some(isNaN))throw new Error('Solo números.');const t=a.reduce((x,y)=>x+y,0);return `Al mes ${M(t)}\nAl año ${M(t*12)}`});
+Q('alcanza-dinero','account_balance_wallet','¿Para cuántos días alcanza?','Administra tu saldo.',[N('s','Saldo ($)',1500),N('d','Días que faltan',10)],v=>{pos(v.d);return `Puedes gastar ${M(v.s/v.d)} por día`});
+Q('fondo-emergencia','health_and_safety','Fondo de emergencia','Meta orientativa.',[N('g','Gasto mensual ($)',8000),N('m','Meses a cubrir',3)],v=>`Meta: ${M(v.g*v.m)}`);
+Q('tiempo-meta','flag','¿Cuándo junto la meta?','A tu ritmo de ahorro.',[N('m','Meta ($)',10000),N('a','Ahorro mensual ($)',800)],v=>{pos(v.a);return `${Math.ceil(v.m/v.a)} meses`});
+Q('duplicar','looks_one','Regla del 72','Años para duplicar, aproximado.',[N('t','Rendimiento anual (%)',8)],v=>{pos(v.t);return `${fmt(72/v.t,1)} años`});
+Q('propina-rapida','table_restaurant','Tabla de propinas','10, 15 y 20 %.',[N('c','Cuenta ($)',450)],v=>[10,15,20].map(p=>`${p} %: ${M(v.c*p/100)} · total ${M(v.c*(1+p/100))}`).join('\n'));
+Q('costo-porcion','pie_chart','Costo por porción','Para cocinar o vender.',[N('c','Costo de la receta ($)',240),N('p','Porciones',12)],v=>{pos(v.p);return M(v.c/v.p)});
+Q('costo-km','commute','Costo por kilómetro','Solo combustible.',[N('p','Precio por litro ($)',24),N('r','km por litro',14)],v=>{pos(v.r);return `${M(v.p/v.r)} por km`});
+Q('auto-vs-transporte','directions_bus','Auto o transporte','Comparación mensual.',[N('g','Gasto diario en auto ($)',120),N('t','Gasto diario en transporte ($)',34),N('d','Días al mes',22)],v=>`Auto ${M(v.g*v.d)}\nTransporte ${M(v.t*v.d)}\nDiferencia ${M(Math.abs(v.g-v.t)*v.d)}`);
+Q('contado-plazos','credit_score','Contado o plazos','Cuánto pagas de más.',[N('c','Precio de contado ($)',5000),N('a','Abono ($)',520),N('n','Número de abonos',12)],v=>`Total a plazos ${M(v.a*v.n)}\nDiferencia ${M(v.a*v.n-v.c)}`);
+Q('cafe-diario','coffee','Costo del café diario','En un año.',[N('p','Precio ($)',55),N('d','Días por semana',5)],v=>`Mes ${M(v.p*v.d*52/12)}\nAño ${M(v.p*v.d*52)}`);
+Q('cooperacion','diversity_3','Cooperación para regalo','Cuánto toca.',[N('t','Regalo ($)',900),N('p','Personas',7)],v=>{pos(v.p);return `${M(Math.ceil(v.t/v.p))} cada quien`});
+Q('tanda','currency_exchange','Calculadora de tanda','Cuánto recibe cada turno.',[N('p','Participantes',10),N('a','Aportación ($)',500)],v=>`Cada turno recibe ${M(v.p*v.a)}\nDuración: ${v.p} periodos`);
+Q('horas-extra','more_time','Pago de horas a tarifa mayor','Tú eliges el multiplicador.',[N('s','Pago por hora ($)',60),N('h','Horas extra',6),N('m','Multiplicador',2)],v=>M(v.s*v.h*v.m));
+Q('freelance','laptop_mac','Cotizar un trabajo','Horas, gastos y colchón.',[N('h','Horas',20),N('t','Tarifa ($)',200),N('g','Gastos ($)',300),N('c','Colchón (%)',15)],v=>`Cotiza ${M((v.h*v.t+v.g)*(1+v.c/100))}`);
+Q('cambio-divisa','paid','Cambio de divisa','Escribe el tipo de cambio de hoy.',[N('m','Cantidad',100),N('t','Tipo de cambio',18)],v=>`${fmt(v.m)} × ${fmt(v.t,4)} = ${fmt(v.m*v.t)}`);
+/* Conversores: 14 de unidades y 16 de texto */
+conv('fuerza','fitness_center','Fuerza',{N:1,kN:1000,kgf:9.80665,lbf:4.448222});
+conv('torque','build','Torque',{'N·m':1,'lb·ft':1.355818,'kgf·m':9.80665});
+conv('potencia','electric_bolt','Potencia',{W:1,kW:1000,hp:745.69987,CV:735.49875});
+conv('frecuencia','graphic_eq','Frecuencia',{Hz:1,kHz:1000,MHz:1e6,GHz:1e9});
+conv('angulo','rotate_right','Ángulos',{grado:1,radián:57.29578,gradián:.9,vuelta:360});
+conv('nanometros','biotech','Longitudes pequeñas',{mm:1,'µm':.001,nm:1e-6,cm:10});
+conv('astronomia','public','Distancias astronómicas',{km:1,UA:149597870.7,'año luz':9.4607e12});
+conv('masa-fina','scale','Masas pequeñas',{g:1,mg:.001,'µg':1e-6,quilate:.2});
+conv('flujo','water','Flujo de agua',{'L/min':1,'L/s':60,'m³/h':16.6666667,'gal/min':3.785412});
+conv('consumo','local_gas_station','Rendimiento de auto',{'km/L':1,'mpg (EE. UU.)':.4251437});
+conv('cantidad','egg_alt','Docenas y gruesas',{pieza:1,docena:12,gruesa:144,millar:1000});
+conv('papel','description','Hojas y resmas',{hoja:1,resma:500,'caja de 10 resmas':5000});
+conv('bits','memory','Bits y bytes',{byte:8,bit:1,kilobit:1000,megabit:1e6});
+conv('tipografia','format_size','Medidas tipográficas',{pt:1,pica:12,pulgada:72,cm:28.3464567});
+const X=(id,i,n,d,ex,fn)=>calc('conv',id,i,n,d,[A('x','Texto',ex)],v=>fn(v.x)||'Escribe algo.');
+const ls=s=>s.split('\n').map(x=>x.trim()).filter(Boolean),ws=s=>s.trim().split(/\s+/).filter(Boolean);
+X('ordenar-lineas','sort_by_alpha','Ordenar líneas','Alfabéticamente.','pera\nmango\nazul',s=>ls(s).sort((a,b)=>a.localeCompare(b,'es')).join('\n'));
+X('sin-repetidos','filter_alt','Quitar líneas repetidas','Deja una de cada una.','a\nb\na',s=>[...new Set(ls(s))].join('\n'));
+X('numerar','format_list_numbered','Numerar líneas','Agrega números.','uno\ndos\ntres',s=>ls(s).map((x,i)=>`${i+1}. ${x}`).join('\n'));
+X('invertir-lineas','swap_vert','Invertir el orden','De abajo hacia arriba.','primero\nsegundo',s=>ls(s).reverse().join('\n'));
+X('revolver-lineas','shuffle','Revolver líneas','Orden al azar.','a\nb\nc\nd',s=>shuffle(ls(s)).join('\n'));
+X('espacios','space_bar','Limpiar espacios','Quita espacios de más.','hola    a   todos',s=>ls(s).map(x=>x.replace(/\s+/g,' ')).join('\n'));
+X('sin-acentos','abc','Quitar acentos','Para nombres de archivo.','canción rápida',s=>s.normalize('NFD').replace(/[\u0300\u0301\u0308]/g,'').normalize('NFC'));
+X('tipo-titulo','title','Formato de título','Mayúscula en cada palabra.','mi gran día en la playa',s=>s.toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()));
+X('enlace-amable','link','Texto para enlace','Sin espacios ni acentos.','Mi Receta Favorita de Ponche',s=>plain(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
+X('hashtags','tag','Crear etiquetas','Para publicaciones.','viaje playa atardecer',s=>ws(s).map(w=>'#'+w.replace(/[^\p{L}\p{N}]/gu,'')).join(' '));
+X('iniciales','badge','Iniciales','De un nombre.','María José Pérez',s=>ws(s).map(w=>w[0].toUpperCase()+'.').join(' '));
+X('vocales','record_voice_over','Contar vocales','Cuántas hay de cada una.','murciélago',s=>[...'aeiou'].map(v=>`${v}: ${plain(s).split(v).length-1}`).join('\n'));
+X('frecuencia-palabras','leaderboard','Palabras más usadas','Las diez primeras.','el sol y el mar y la arena',s=>{const m={};ws(s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,'')).forEach(w=>m[w]=(m[w]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([w,n])=>`${w}: ${n}`).join('\n')});
+X('alternado','text_increase','Texto AlTeRnAdO','Para bromas.','claro que sí',s=>[...s].map((c,i)=>i%2?c.toLowerCase():c.toUpperCase()).join(''));
+X('clave-cesar','lock','Clave César','Recorre tres letras.','nos vemos a las ocho',s=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+3)%26+b)}));
+X('base64','code','Codificar en Base64','Texto a Base64.','Tsuki',s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))));
+
+const E=(id,i,n,d,f,fn)=>calc('escuela',id,i,n,d,f,fn),R=x=>fmt(x,4);
+E('promedio-ponderado','functions','Promedio ponderado','Calificación y peso en %.',[Tx('l','Pares calificación:peso','9:30, 8:30, 10:40')],v=>{const a=v.l.split(',').map(x=>x.trim().split(':').map(Number));if(a.some(p=>p.length!==2||p.some(isNaN)))throw new Error('Formato: 9:30, 8:70');const w=a.reduce((s,p)=>s+p[1],0);if(!w)throw new Error('Los pesos suman cero.');return `Promedio ${R(a.reduce((s,p)=>s+p[0]*p[1],0)/w)}`});
+E('circulo','circle','Círculo','Área y perímetro.',[N('r','Radio',5)],v=>{pos(v.r);return `Área ${R(Math.PI*v.r**2)}\nPerímetro ${R(2*Math.PI*v.r)}`});
+E('rectangulo','rectangle','Rectángulo','Área, perímetro y diagonal.',[N('a','Base',6),N('b','Altura',4)],v=>{pos(v.a,v.b);return `Área ${R(v.a*v.b)}\nPerímetro ${R(2*(v.a+v.b))}\nDiagonal ${R(Math.hypot(v.a,v.b))}`});
+E('triangulo','change_history','Triángulo','Área.',[N('b','Base',8),N('h','Altura',5)],v=>{pos(v.b,v.h);return `Área ${R(v.b*v.h/2)}`});
+E('trapecio','pentagon','Trapecio','Área.',[N('a','Base mayor',10),N('b','Base menor',6),N('h','Altura',4)],v=>{pos(v.a,v.b,v.h);return `Área ${R((v.a+v.b)*v.h/2)}`});
+E('caja','deployed_code','Prisma rectangular','Volumen y superficie.',[N('a','Largo',5),N('b','Ancho',3),N('c','Alto',2)],v=>{pos(v.a,v.b,v.c);return `Volumen ${R(v.a*v.b*v.c)}\nSuperficie ${R(2*(v.a*v.b+v.a*v.c+v.b*v.c))}`});
+E('cilindro','database','Cilindro','Volumen y área.',[N('r','Radio',3),N('h','Altura',10)],v=>{pos(v.r,v.h);return `Volumen ${R(Math.PI*v.r**2*v.h)}\nÁrea total ${R(2*Math.PI*v.r*(v.r+v.h))}`});
+E('esfera','sports_basketball','Esfera','Volumen y área.',[N('r','Radio',5)],v=>{pos(v.r);return `Volumen ${R(4/3*Math.PI*v.r**3)}\nÁrea ${R(4*Math.PI*v.r**2)}`});
+E('cono','filter_list','Cono','Volumen.',[N('r','Radio',3),N('h','Altura',7)],v=>{pos(v.r,v.h);return `Volumen ${R(Math.PI*v.r**2*v.h/3)}`});
+E('pitagoras','square_foot','Teorema de Pitágoras','Hipotenusa.',[N('a','Cateto a',3),N('b','Cateto b',4)],v=>{pos(v.a,v.b);return `c = ${R(Math.hypot(v.a,v.b))}`});
+E('regla-tres','rule','Regla de tres','Directa e inversa.',[N('a','Si A',3),N('b','es a B',45),N('c','entonces C',7)],v=>{pos(v.a,v.c);return `Directa: ${R(v.b*v.c/v.a)}\nInversa: ${R(v.a*v.b/v.c)}`});
+E('lineal','show_chart','Ecuación de primer grado','ax + b = c',[N('a','a',2),N('b','b',3),N('c','c',11)],v=>v.a?`x = ${R((v.c-v.b)/v.a)}`:'a no puede ser cero');
+E('cuadratica','ssid_chart','Ecuación cuadrática','ax² + bx + c = 0',[N('a','a',1),N('b','b',-3),N('c','c',2)],v=>{if(!v.a)return 'a no puede ser cero';const d=v.b**2-4*v.a*v.c,p=-v.b/(2*v.a),q=Math.sqrt(Math.abs(d))/(2*Math.abs(v.a));return d<0?`x = ${R(p)} ± ${R(q)} i`:`x₁ = ${R(p+q)}\nx₂ = ${R(p-q)}`});
+const int=(...a)=>{if(a.some(x=>!Number.isInteger(x)||x<1||x>1e9))throw new Error('Usa enteros entre 1 y 1,000,000,000.')},gcd=(a,b)=>b?gcd(b,a%b):a,fac=n=>{const r=[];for(let d=2;d*d<=n;d++)while(!(n%d)){r.push(d);n/=d}if(n>1)r.push(n);return r};
+E('mcd-mcm','join_inner','MCD y MCM','De dos números.',[N('a','Número 1',24),N('b','Número 2',36)],v=>{int(v.a,v.b);const g=gcd(v.a,v.b);return `MCD ${g}\nMCM ${fmt(v.a/g*v.b,0)}`});
+E('primo','looks_one','¿Es primo?','Comprueba un número.',[N('n','Número',97)],v=>{int(v.n);return v.n>1&&fac(v.n).length===1?'Sí es primo':'No es primo'});
+E('factores','account_tree','Factores primos','Descomposición.',[N('n','Número',360)],v=>{int(v.n);return v.n<2?'No tiene factores primos':fac(v.n).join(' × ')});
+E('factorial','priority_high','Factorial','De 0 a 170.',[N('n','n',10)],v=>{if(!Number.isInteger(v.n)||v.n<0||v.n>170)throw new Error('Entero de 0 a 170.');let r=1;for(let i=2;i<=v.n;i++)r*=i;return r>1e15?r.toExponential(6):fmt(r,0)});
+E('simplificar','compress','Simplificar fracción','A su mínima expresión.',[N('a','Numerador',42),N('b','Denominador',56)],v=>{int(v.a,v.b);const g=gcd(v.a,v.b);return `${v.a/g}/${v.b/g} = ${R(v.a/v.b)}`});
+E('fracciones','calculate','Operar fracciones','Suma, resta, producto y cociente.',[N('a','Numerador 1',1),N('b','Denominador 1',2),N('c','Numerador 2',1),N('d','Denominador 2',3)],v=>{int(v.a,v.b,v.c,v.d);const s=(n,d)=>{const g=gcd(Math.abs(n),d)||1;return `${n/g}/${d/g}`};return `Suma ${s(v.a*v.d+v.c*v.b,v.b*v.d)}\nResta ${s(v.a*v.d-v.c*v.b,v.b*v.d)}\nProducto ${s(v.a*v.c,v.b*v.d)}\nCociente ${s(v.a*v.d,v.b*v.c)}`});
+E('estadistica','bar_chart','Media, mediana y moda','Separa con comas.',[Tx('l','Datos','4, 8, 6, 8, 10')],v=>{const a=v.l.split(/[,\s]+/).filter(Boolean).map(Number).sort((x,y)=>x-y);if(!a.length||a.some(isNaN))throw new Error('Solo números.');const m={};a.forEach(x=>m[x]=(m[x]||0)+1);const top=Math.max(...Object.values(m)),h=a.length/2;return `Media ${R(a.reduce((x,y)=>x+y)/a.length)}\nMediana ${R(a.length%2?a[h|0]:(a[h-1]+a[h])/2)}\nModa ${top>1?Object.keys(m).filter(k=>m[k]===top).join(', '):'no hay'}\nRango ${R(a.at(-1)-a[0])}`});
+const PT=[N('a','x₁',1),N('b','y₁',2),N('c','x₂',4),N('d','y₂',6)];
+E('distancia','straighten','Distancia entre puntos','Plano cartesiano.',PT,v=>`d = ${R(Math.hypot(v.c-v.a,v.d-v.b))}\nPunto medio (${R((v.a+v.c)/2)}, ${R((v.b+v.d)/2)})`);
+E('pendiente','trending_up','Pendiente de una recta','Entre dos puntos.',PT,v=>v.c===v.a?'Recta vertical: sin pendiente':`m = ${R((v.d-v.b)/(v.c-v.a))}`);
+E('mru','speed','Movimiento uniforme','Velocidad.',[N('d','Distancia (m)',100),N('t','Tiempo (s)',12)],v=>{pos(v.t);return `v = ${R(v.d/v.t)} m/s\n${R(v.d/v.t*3.6)} km/h`});
+E('densidad','science','Densidad','Masa entre volumen.',[N('m','Masa (g)',270),N('v','Volumen (cm³)',100)],v=>{pos(v.v);return `${R(v.m/v.v)} g/cm³`});
+E('ohm','electrical_services','Ley de Ohm','Corriente y potencia.',[N('v','Voltaje (V)',12),N('r','Resistencia (Ω)',60)],v=>{pos(v.r);return `I = ${R(v.v/v.r)} A\nP = ${R(v.v**2/v.r)} W`});
+})();
+
+</script>
+<script>
+(()=>{
 let timers=[],ac=null;
 const ctx={every:(ms,f)=>timers.push(setInterval(f,ms)),after:(ms,f)=>timers.push(setTimeout(f,ms)),clear(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]},key(f){document.addEventListener('keydown',f,{signal:ac.signal})},get signal(){return ac.signal}};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let favs=store.get('favs',[]);
 const find=id=>T.find(t=>t.id===id);
 const toolCard=t=>`<a class="tool-card" href="#${t.id}"><span class="material-symbols-outlined c-${t.c}" aria-hidden="true">${t.i}</span><strong>${t.n}</strong></a>`;
-const section=(title,l)=>`<h2 class="section-title">${title}</h2><div class="tools-grid">${l.map(toolCard).join('')}</div>`;
+let opened=store.get('open',[]);
+const section=(k,i,title,l)=>`<details class="cat" data-k="${k}" ${opened.includes(k)?'open':''}><summary>${ic(i)}<span>${title}</span><small>${l.length}</small>${ic('expand_more')}</summary><div class="tools-grid">${l.map(toolCard).join('')}</div></details>`;
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(!k)return;opened=opened.filter(x=>x!==k);if(e.target.open)opened.push(k);store.set('open',opened)},true);
 const head=(i,c,n,d)=>`<div class="page-head"><span class="material-symbols-outlined page-icon ${c}" aria-hidden="true">${i}</span><div><h1>${n}</h1><p class="page-desc">${d}</p></div></div>`;
 const streak=(()=>{const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),s=store.get('streak',{d:0,n:0});if(s.d!==day){s.n=s.d===day-1?s.n+1:1;s.d=day;store.set('streak',s)}return{n:s.n,day}})();
-function nav(active,cat){$('#nav').innerHTML=`<a href="#inicio" class="${active==='inicio'?'on':''}">${ic('home')}Inicio</a>`+Object.entries(CATS).map(([k,[i,n]])=>`<a href="#cat-${k}" class="${cat===k?'on':''}">${ic(i)}${n}</a>`+(cat===k?T.filter(t=>t.c===k).map(t=>`<a class="sub${t.id===active?' on':''}" href="#${t.id}">${t.n}</a>`).join(''):'')).join('')}
+let navOpen=new Set();
+function nav(active,cat){if(cat)navOpen.add(cat);$('#nav').innerHTML=`<a href="#inicio" class="${active==='inicio'?'on':''}">${ic('home')}Inicio</a>`+Object.entries(CATS).map(([k,[i,n]])=>`<details data-n="${k}" ${navOpen.has(k)?'open':''}><summary class="${cat===k?'on':''}">${ic(i)}<span>${n}</span>${ic('expand_more')}</summary><a class="sub${cat===k&&!find(active)?' on':''}" href="#cat-${k}">Ver todo</a>${T.filter(t=>t.c===k).map(t=>`<a class="sub${t.id===active?' on':''}" href="#${t.id}">${t.n}</a>`).join('')}</details>`).join('')}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.n;if(k)e.target.open?navOpen.add(k):navOpen.delete(k)},true);
 function home(main){
  const frase=['Hoy es buen día para intentarlo otra vez.','Lo pequeño de hoy suma mucho mañana.','Respira: vas mejor de lo que crees.','Haz espacio para algo que te guste.','Una cosa a la vez también es avanzar.','La luna siempre vuelve a salir.','Sé tan amable contigo como con tus amigos.'][streak.day%7];
  const fv=favs.map(find).filter(Boolean),stat=(i,c,l,v)=>`<div class="stat-card"><span class="material-symbols-outlined ${c}">${i}</span><div><small>${l}</small><div class="stat-value">${v}</div></div></div>`;
- main.innerHTML=head('nightlight','c-frases','Tu día con Tsuki',frase)+`<div class="stats-grid">${stat('apps','c-frases','Funciones',T.length)}${stat('star','c-azar','Favoritos',fv.length)}${stat('local_fire_department','c-memes','Racha',streak.n+(streak.n===1?' día':' días'))}</div>${fv.length?section('Tus favoritos',fv):''}`+Object.entries(CATS).map(([k,[,n]])=>section(n,T.filter(t=>t.c===k))).join('')}
+ main.innerHTML=head('nightlight','c-frases','Tu día con Tsuki',frase)+`<div class="stats-grid">${stat('apps','c-frases','Funciones',T.length)}${stat('star','c-azar','Favoritos',fv.length)}${stat('local_fire_department','c-memes','Racha',streak.n+(streak.n===1?' día':' días'))}</div>${fv.length?section('favoritos','star','Tus favoritos',fv):''}`+Object.entries(CATS).map(([k,[i,n]])=>section(k,i,n,T.filter(t=>t.c===k))).join('')}
 const closeDrawer=()=>{$('#sb').classList.remove('open');$('#scrim').classList.remove('show');$('#scrim').hidden=true};
 function route(){
  ctx.clear();ac?.abort();ac=new AbortController();closeDrawer();$('#search-results').hidden=true;
  const h=location.hash.slice(1),main=$('#main'),t=find(h),k=h.startsWith('cat-')&&CATS[h.slice(4)]?h.slice(4):null;
- nav(t?t.id:k?'':'inicio',t?t.c:k);
+ const top=$('#sb').scrollTop;nav(t?t.id:k?'':'inicio',t?t.c:k);$('#sb').scrollTop=top;
  if(k){const l=T.filter(x=>x.c===k);main.innerHTML=head(CATS[k][0],'c-'+k,CATS[k][1],l.length+' funciones')+`<div class="tools-grid">${l.map(toolCard).join('')}</div>`}
  else if(!t)home(main);
  else{main.innerHTML=head(t.i,'c-'+t.c,t.n,t.d)+'<div class="card" id="tool"></div><div class="btns" style="justify-content:flex-start"><button class="btn tonal" id="fav"></button></div>';

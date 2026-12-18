@@ -1,5 +1,5 @@
 'use strict';
-const T=[],CATS={frases:['format_quote','Frases'],memes:['mood','Memes'],juegos:['sports_esports','Juegos'],azar:['casino','Azar y grupo'],dia:['home','Día a día'],plata:['payments','Dinero y tiempo'],conv:['swap_horiz','Conversores']};
+const T=[],CATS={frases:['format_quote','Frases'],memes:['mood','Memes'],juegos:['sports_esports','Juegos'],azar:['casino','Azar y grupo'],dia:['home','Día a día'],plata:['payments','Dinero y tiempo'],conv:['swap_horiz','Conversores'],escuela:['school','Escuela']};
 const ic=n=>`<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
